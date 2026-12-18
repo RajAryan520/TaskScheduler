@@ -1,6 +1,40 @@
 spring:
   application:
     name: scheduler-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/taskscheduler}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 3
 
 server:
   port: ${SERVER_PORT:8080}
+
+scheduler:
+  instance-id: ${SCHEDULER_INSTANCE_ID:scheduler-1}
+  default-max-retries: ${DEFAULT_MAX_RETRIES:3}
+  allowed-task-types: ${ALLOWED_TASK_TYPES:LOG_TASK,HTTP_WEBHOOK,SIMULATED_FAIL}
+  kafka:
+    dispatch-topic: ${KAFKA_DISPATCH_TOPIC:task-dispatch-events}
+    partitions: ${KAFKA_DISPATCH_PARTITIONS:4}
+  poller:
+    enabled: ${POLLER_ENABLED:true}
+    interval-ms: ${POLLER_INTERVAL_MS:1000}
+    batch-size: ${POLLER_BATCH_SIZE:10}
