@@ -6,12 +6,11 @@ COPY common/pom.xml common/pom.xml
 COPY scheduler-service/pom.xml scheduler-service/pom.xml
 COPY worker-service/pom.xml worker-service/pom.xml
 
-RUN mvn -pl common,scheduler-service -am dependency:go-offline -B
-
 COPY common/src common/src
 COPY scheduler-service/src scheduler-service/src
 
-RUN mvn -pl scheduler-service -am package -DskipTests -B
+RUN --mount=type=cache,target=/root/.m2 \
+    mvn -pl scheduler-service -am package -DskipTests -B
 
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
